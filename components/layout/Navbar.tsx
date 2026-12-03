@@ -43,6 +43,9 @@ export function Navbar() {
             </Link>
           ))}
           <span aria-hidden="true" className="bg-card-border mx-1 h-6 w-px" />
+          <Link href="/learn" className={NAV_LINK_CLASSES}>
+            Learn
+          </Link>
           <Link href="/quran" className={NAV_LINK_CLASSES}>
             Surahs
           </Link>

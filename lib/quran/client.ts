@@ -379,3 +379,58 @@ export async function fetchJuz(juzNumber: number): Promise<JuzDetail> {
     ayahs,
   };
 }
+
+export interface VerseWithTranslations {
+  surahNumber: number;
+  ayahNumber: number;
+  arabicText: string;
+  english?: string;
+  urdu?: string;
+}
+
+interface RawVerseEdition {
+  text: string;
+  numberInSurah: number;
+  surah: { number: number };
+  edition: { identifier: string };
+}
+
+/**
+ * One verse (Arabic, English, Urdu) from the same Quran data service the
+ * reader uses. The Learn pages quote the Quran only through this function, so
+ * no Quranic text is ever typed into the site by hand.
+ */
+export async function fetchVerse(
+  surahNumber: number,
+  ayahNumber: number,
+): Promise<VerseWithTranslations> {
+  if (!isValidSurahNumber(surahNumber)) {
+    throw new QuranApiError(`Invalid surah number: ${surahNumber}.`);
+  }
+  if (!Number.isInteger(ayahNumber) || ayahNumber < 1) {
+    throw new QuranApiError(`Invalid ayah number: ${ayahNumber}.`);
+  }
+
+  const editions = [ARABIC_EDITION, TRANSLATION_EDITIONS.english, TRANSLATION_EDITIONS.urdu].join(
+    ',',
+  );
+  const rawData = await fetchQuranApi<RawVerseEdition[]>(
+    `/ayah/${surahNumber}:${ayahNumber}/editions/${editions}`,
+  );
+  const data = assertArray(rawData, 'The Quran data service returned an unexpected verse.');
+  const arabic = data.find((edition) => edition.edition.identifier === ARABIC_EDITION);
+  if (!arabic || typeof arabic.text !== 'string' || arabic.text.length === 0) {
+    throw new QuranApiError(
+      'The Quran data service did not return the Arabic text for this verse.',
+    );
+  }
+
+  return {
+    surahNumber: arabic.surah.number,
+    ayahNumber: arabic.numberInSurah,
+    arabicText: arabic.text,
+    english: data.find((edition) => edition.edition.identifier === TRANSLATION_EDITIONS.english)
+      ?.text,
+    urdu: data.find((edition) => edition.edition.identifier === TRANSLATION_EDITIONS.urdu)?.text,
+  };
+}
