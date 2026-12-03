@@ -28,7 +28,7 @@ describe('buildSystemPrompt', () => {
   });
 
   it('never supplies a price and forbids inventing fees', () => {
-    expect(prompt).not.toMatch(/(?:rs\.?|pkr|usd|\$|£|€)\s?\d/i);
+    expect(prompt).not.toMatch(/\b(?:rs\.?|pkr|usd)\s?\d|[$£€]\s?\d/i);
     expect(prompt).toMatch(/FEES, PRICES/);
     expect(prompt).toMatch(/Never state or estimate them/);
   });

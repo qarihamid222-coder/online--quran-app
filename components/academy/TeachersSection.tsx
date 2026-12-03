@@ -57,7 +57,7 @@ export function TeachersSection() {
                   rel="noopener noreferrer"
                   className={`${OUTLINE_BUTTON} mt-6`}
                 >
-                  Request {type.request.replace('a ', 'a ')}
+                  Request {type.request}
                 </a>
               </li>
             ))}

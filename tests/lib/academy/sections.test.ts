@@ -53,7 +53,7 @@ describe('FAQ content', () => {
 
   it('never states a price, and sends fee questions to the academy', () => {
     const text = FAQ_ITEMS.map((item) => `${item.question} ${item.answer}`).join(' ');
-    expect(text).not.toMatch(/(?:rs\.?|pkr|usd|\$|£|€)\s?\d/i);
+    expect(text).not.toMatch(/\b(?:rs\.?|pkr|usd)\s?\d|[$£€]\s?\d/i);
     const fees = FAQ_ITEMS.find((item) => /fees/i.test(item.question));
     expect(fees?.answer).toMatch(/WhatsApp/);
   });
