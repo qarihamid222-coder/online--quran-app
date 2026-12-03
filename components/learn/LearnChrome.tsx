@@ -19,20 +19,24 @@ export function LearnHero({
   return (
     <header className="section-royal pattern-zellige border-card-border relative overflow-hidden border-b">
       <div className="mx-auto max-w-5xl px-4 py-12 sm:px-6 sm:py-16">
-        <p className="text-gold-text text-xs font-semibold tracking-[0.2em] uppercase">{eyebrow}</p>
-        <h1 className="font-display text-heading mt-3 text-4xl font-semibold tracking-tight sm:text-6xl">
-          {title.en}
-        </h1>
-        <p
-          lang="ar"
-          dir="rtl"
-          className="font-arabic text-accent mt-3 text-4xl leading-[1.6] sm:text-5xl"
-        >
-          {arabicTitle}
-        </p>
-        <p lang="ur" dir="rtl" className="font-nastaliq text-gold-text mt-1 text-2xl leading-[2]">
-          {title.ur}
-        </p>
+        <div className="grid items-end gap-4 md:grid-cols-2 md:gap-8">
+          <div>
+            <p className="text-gold-text text-xs font-semibold tracking-[0.2em] uppercase">
+              {eyebrow}
+            </p>
+            <h1 className="font-display text-heading mt-3 text-4xl font-semibold tracking-tight sm:text-5xl">
+              {title.en}
+            </h1>
+          </div>
+          <div dir="rtl">
+            <p lang="ar" className="font-arabic text-accent text-4xl leading-[1.6] sm:text-5xl">
+              {arabicTitle}
+            </p>
+            <p lang="ur" className="font-nastaliq text-gold-text text-2xl leading-[2]">
+              {title.ur}
+            </p>
+          </div>
+        </div>
         <BilingualText text={intro} className="mt-6 max-w-4xl" />
       </div>
     </header>
@@ -95,7 +99,7 @@ export function LearnSection({
   children: React.ReactNode;
 }) {
   return (
-    <section aria-labelledby={`${id}-title`} className="scroll-mt-28">
+    <section id={id} aria-labelledby={`${id}-title`} className="scroll-mt-28">
       <BilingualHeading id={`${id}-title`} title={title} />
       {intro ? <BilingualText text={intro} className="mt-3" /> : null}
       <div className="mt-5 flex flex-col gap-4">{children}</div>

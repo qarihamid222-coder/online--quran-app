@@ -61,7 +61,7 @@ export function Navbar() {
             )}
             target="_blank"
             rel="noopener noreferrer"
-            className="bg-cta text-primary-foreground ring-accent/60 ml-2 inline-flex items-center rounded-full px-5 py-2.5 text-sm font-semibold shadow-md ring-1 transition-colors hover:brightness-125"
+            className="bg-cta text-primary-foreground ring-accent/60 ml-2 inline-flex shrink-0 items-center rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap shadow-md ring-1 transition-colors hover:brightness-125"
           >
             Free Trial
           </a>
