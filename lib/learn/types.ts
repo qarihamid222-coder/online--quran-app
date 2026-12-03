@@ -26,3 +26,24 @@ export interface RulingItem {
   id: string;
   text: Bilingual;
 }
+
+/** One dua or dhikr. Its Arabic text and references come from the verified hadith data. */
+export interface DuaItem {
+  id: string;
+  /** Id of the entry in hadith.data.json that supplies the Arabic, translations and reference. */
+  hadithId: string;
+  title: Bilingual;
+  /** Number of repetitions, only where the hadith itself gives one. */
+  count?: number;
+  /** Verses (loaded live) that belong with this dua. */
+  quran?: QuranRef[];
+  /** Whole short surahs (loaded live) that belong with this dua. */
+  surahs?: number[];
+}
+
+export interface DuaCategory {
+  id: string;
+  title: Bilingual;
+  intro?: Bilingual;
+  items: DuaItem[];
+}

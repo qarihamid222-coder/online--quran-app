@@ -8,9 +8,12 @@ import {
   hadithIdsOfSteps,
   hadithReference,
 } from '@/lib/learn/hadith';
+import { AZKAR } from '@/lib/learn/azkar';
+import { DUAS } from '@/lib/learn/duas';
 import { LEARN_PAGES, LIVE_LEARN_PAGES } from '@/lib/learn/pages';
 import { REVIEW_NOTICE, SCHOLAR_REVIEWED } from '@/lib/learn/review';
 import { SALAH } from '@/lib/learn/salah';
+import type { DuaCategory, DuaItem } from '@/lib/learn/types';
 import { WUDU } from '@/lib/learn/wudu';
 
 const ROOT = path.resolve(__dirname, '../../..');
@@ -109,7 +112,9 @@ describe('Learn page content', () => {
     },
   );
 
-  it.each(Object.entries(PAGES))('%s: every English/Urdu pair is complete', (_n, page) => {
+  const ALL_PAGES = { ...PAGES, duas: DUAS, azkar: AZKAR } as const;
+
+  it.each(Object.entries(ALL_PAGES))('%s: every English/Urdu pair is complete', (_n, page) => {
     const pairs = collectBilingual(page);
     expect(pairs.length).toBeGreaterThan(10);
     for (const pair of pairs) {
@@ -121,7 +126,7 @@ describe('Learn page content', () => {
     }
   });
 
-  it.each(Object.entries(PAGES))(
+  it.each(Object.entries(ALL_PAGES))(
     '%s: contains no typed-in Quran or hadith Arabic (no vowel-marked Arabic outside the verified data)',
     (_n, page) => {
       for (const { trail, text } of collectStrings(page)) {
@@ -203,5 +208,97 @@ describe('Learn pages and navigation', () => {
       expect(source, page.path).toMatch(/description:/);
       expect(source, page.path).toMatch(/canonical:/);
     }
+  });
+});
+
+describe('Masnoon Duas and Azkar', () => {
+  const GROUPS = { duas: DUAS, azkar: AZKAR } as const;
+  const allItems = (): DuaItem[] =>
+    ([...DUAS.categories, ...AZKAR.categories] as DuaCategory[]).flatMap(
+      (category) => category.items,
+    );
+  const stripMarks = (text: string) =>
+    text.replace(/[\u064B-\u0652\u0670\u06D6-\u06ED\u0640]/g, '');
+
+  it.each(Object.entries(GROUPS))(
+    '%s: every item points at a verified hadith entry',
+    (_n, group) => {
+      const items = group.categories.flatMap((category) => category.items);
+      expect(items.length).toBeGreaterThan(8);
+      for (const item of items) {
+        const hadith = getHadith(item.hadithId);
+        expect(hadith.arabic.length, item.id).toBeGreaterThan(5);
+        expect(item.title.en.length, item.id).toBeGreaterThan(2);
+      }
+    },
+  );
+
+  it.each(Object.entries(GROUPS))(
+    '%s: item ids are unique and categories are not empty',
+    (_n, group) => {
+      const ids = group.categories.flatMap((category) => category.items.map((item) => item.id));
+      expect(new Set(ids).size).toBe(ids.length);
+      for (const category of group.categories)
+        expect(category.items.length, category.id).toBeGreaterThan(0);
+      const categoryIds = group.categories.map((category) => category.id);
+      expect(new Set(categoryIds).size).toBe(categoryIds.length);
+    },
+  );
+
+  it('shows a repetition count only when the hadith text itself gives that number', () => {
+    const items = allItems();
+    const counted = items.filter((item) => item.count);
+    expect(counted.length).toBeGreaterThan(0);
+    for (const item of counted) {
+      const arabic = stripMarks(getHadith(item.hadithId).arabic);
+      const word = item.count === 100 ? /مائة|مِائَة|مئة|مائه/ : item.count === 3 ? /ثلاث/ : /$^/;
+      expect(arabic, `${item.id} (x${item.count})`).toMatch(word);
+    }
+  });
+
+  it('uses every dua/azkar hadith entry (no orphans) and no entry twice by mistake', () => {
+    const used = [...DUAS.categories, ...AZKAR.categories].flatMap((category) =>
+      category.items.map((item) => item.hadithId),
+    );
+    expect(new Set(used).size).toBe(used.length);
+    const prefixed = HADITH_LIST.filter((hadith) => /^(dua|azkar)-/.test(hadith.id)).map(
+      (h) => h.id,
+    );
+    expect(prefixed.sort()).toEqual([...used].sort());
+  });
+
+  it('never includes texts graded weak or fabricated by Al-Albani', () => {
+    const cited = HADITH_LIST.map((hadith) => `${hadith.collection}:${hadith.number}`);
+    // Abu Dawud 5081 ("Hasbiyallah" morning dua, Mawdu), 3850/Tirmidhi 3457/Ibn Majah 3283
+    // (after-meal "at'amana wa saqana", Daif), Abu Dawud 5096 (entering the home, Daif).
+    for (const weak of [
+      'abudawud:5081',
+      'abudawud:3850',
+      'tirmidhi:3457',
+      'ibnmajah:3283',
+      'abudawud:5096',
+    ]) {
+      expect(cited).not.toContain(weak);
+    }
+  });
+
+  it('loads Quran text live: every Quran reference is a valid verse or surah number', () => {
+    const items = allItems();
+    for (const item of items) {
+      for (const verse of item.quran ?? []) {
+        expect(verse.surah).toBeGreaterThanOrEqual(1);
+        expect(verse.surah).toBeLessThanOrEqual(114);
+        expect(verse.ayah).toBeGreaterThanOrEqual(1);
+      }
+      for (const surah of item.surahs ?? []) {
+        expect(surah).toBeGreaterThanOrEqual(1);
+        expect(surah).toBeLessThanOrEqual(114);
+      }
+    }
+  });
+
+  it('pages show the scholar-review notice', () => {
+    const page = readFileSync(path.join(ROOT, 'components/learn/DuaPage.tsx'), 'utf8');
+    expect(page).toContain('<ReviewNotice />');
   });
 });

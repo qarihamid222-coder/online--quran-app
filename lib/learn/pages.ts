@@ -42,7 +42,7 @@ export const LEARN_PAGES: LearnPageInfo[] = [
       en: 'Daily duas with Arabic, Urdu and English and an authentic reference for each.',
       ur: 'روزمرہ کی دعائیں عربی، اردو اور انگریزی میں، ہر ایک کے ساتھ مستند حوالہ۔',
     },
-    status: 'soon',
+    status: 'live',
   },
   {
     slug: 'azkar',
@@ -53,7 +53,7 @@ export const LEARN_PAGES: LearnPageInfo[] = [
       en: 'Authentic morning and evening remembrance, each item with its source.',
       ur: 'صبح و شام کے مستند اذکار، ہر ذکر کے ساتھ اس کا حوالہ۔',
     },
-    status: 'soon',
+    status: 'live',
   },
   {
     slug: 'hadith',
