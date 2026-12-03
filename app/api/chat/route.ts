@@ -1,4 +1,10 @@
 import { openAiVariableNames, readApiKey } from '@/lib/chat/env';
+import {
+  containsUnverifiedScripture,
+  detectLanguage,
+  isScriptureRequest,
+  scriptureRedirectMessage,
+} from '@/lib/chat/safety';
 import { buildSystemPrompt } from '@/lib/chat/knowledge';
 import { isRateLimited } from '@/lib/chat/rateLimit';
 import { parseChatRequest } from '@/lib/chat/validate';
@@ -56,17 +62,6 @@ async function describeOpenAiError(response: Response): Promise<string> {
  * widget falls back to WhatsApp, so the site works exactly as before.
  */
 export async function POST(request: Request): Promise<Response> {
-  const apiKey = readApiKey();
-  if (!apiKey) {
-    console.error(
-      `[chat] OPENAI_API_KEY is missing or empty in this deployment (VERCEL_ENV=${
-        process.env.VERCEL_ENV ?? 'unset'
-      }, OpenAI-related variables seen: ${openAiVariableNames().join(', ') || 'none'}). ` +
-        'Add it for this environment in Vercel and redeploy.',
-    );
-    return json({ error: 'unavailable' }, 503);
-  }
-
   if (isRateLimited(clientKey(request))) {
     return json({ error: 'rate_limited' }, 429);
   }
@@ -81,6 +76,24 @@ export async function POST(request: Request): Promise<Response> {
   const parsed = parseChatRequest(body);
   if (!parsed.ok) {
     return json({ error: parsed.error }, 400);
+  }
+
+  // Scripture safety, guard 1: a request for a verse, hadith or dua is never sent to the
+  // model. The visitor gets a fixed redirect to the verified Quran reader and the teachers.
+  const lastMessage = parsed.messages[parsed.messages.length - 1].content;
+  if (isScriptureRequest(lastMessage)) {
+    return json({ reply: scriptureRedirectMessage(detectLanguage(lastMessage)) }, 200);
+  }
+
+  const apiKey = readApiKey();
+  if (!apiKey) {
+    console.error(
+      `[chat] OPENAI_API_KEY is missing or empty in this deployment (VERCEL_ENV=${
+        process.env.VERCEL_ENV ?? 'unset'
+      }, OpenAI-related variables seen: ${openAiVariableNames().join(', ') || 'none'}). ` +
+        'Add it for this environment in Vercel and redeploy.',
+    );
+    return json({ error: 'unavailable' }, 503);
   }
 
   const controller = new AbortController();
@@ -116,6 +129,12 @@ export async function POST(request: Request): Promise<Response> {
     if (typeof reply !== 'string' || !reply.trim()) {
       console.error('[chat] OpenAI answered 200 but with no reply text.');
       return json({ error: 'unavailable' }, 502);
+    }
+
+    // Scripture safety, guard 2: whatever the model answers, quoted scripture never reaches the visitor.
+    if (containsUnverifiedScripture(reply)) {
+      console.error('[chat] A reply that looked like quoted scripture was withheld.');
+      return json({ reply: scriptureRedirectMessage(detectLanguage(lastMessage)) }, 200);
     }
 
     return json({ reply: reply.trim() }, 200);
