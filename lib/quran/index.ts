@@ -3,6 +3,7 @@ export {
   fetchJuz,
   fetchSurah,
   fetchSurahList,
+  fetchVerse,
   isKnownQuranApiErrorMessage,
   isValidJuzNumber,
   isValidSurahNumber,

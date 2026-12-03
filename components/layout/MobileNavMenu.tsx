@@ -72,6 +72,12 @@ export function MobileNavMenu() {
                 </span>
               </Link>
             ))}
+            <Link href="/learn" onClick={() => setIsOpen(false)} className={MOBILE_LINK_CLASSES}>
+              Learn
+              <span aria-hidden="true" className="text-gold-text">
+                ›
+              </span>
+            </Link>
             <Link href="/quran" onClick={() => setIsOpen(false)} className={MOBILE_LINK_CLASSES}>
               Surahs
               <span aria-hidden="true" className="text-gold-text">
