@@ -33,7 +33,7 @@ function parseJuzNumber(juzId: string): number | null {
 
 export async function generateMetadata({
   params,
-}: PageProps<'/quran/juz/[juzNumber]'>): Promise<Metadata> {
+}: PageProps<'/[locale]/quran/juz/[juzNumber]'>): Promise<Metadata> {
   const { juzNumber: juzId } = await params;
   const juzNumber = parseJuzNumber(juzId);
 
@@ -47,7 +47,9 @@ export async function generateMetadata({
   };
 }
 
-export default async function JuzReaderPage({ params }: PageProps<'/quran/juz/[juzNumber]'>) {
+export default async function JuzReaderPage({
+  params,
+}: PageProps<'/[locale]/quran/juz/[juzNumber]'>) {
   const { juzNumber: juzId } = await params;
   const juzNumber = parseJuzNumber(juzId);
 

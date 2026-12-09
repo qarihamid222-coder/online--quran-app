@@ -32,7 +32,7 @@ function parseSurahNumber(surahId: string): number | null {
 
 export async function generateMetadata({
   params,
-}: PageProps<'/quran/[surahId]'>): Promise<Metadata> {
+}: PageProps<'/[locale]/quran/[surahId]'>): Promise<Metadata> {
   const { surahId } = await params;
   const surahNumber = parseSurahNumber(surahId);
 
@@ -46,7 +46,7 @@ export async function generateMetadata({
   };
 }
 
-export default async function SurahReaderPage({ params }: PageProps<'/quran/[surahId]'>) {
+export default async function SurahReaderPage({ params }: PageProps<'/[locale]/quran/[surahId]'>) {
   const { surahId } = await params;
   const surahNumber = parseSurahNumber(surahId);
 

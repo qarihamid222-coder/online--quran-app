@@ -1,23 +1,9 @@
 import { SECTION_IDS } from '@/lib/academy/sections';
+import { getMessages } from '@/lib/i18n/server';
 import { SectionHeading } from './SectionHeading';
 
-const STEPS = [
-  {
-    title: 'Book a free trial',
-    description: 'Message us on WhatsApp or fill in the short form — no payment, no commitment.',
-  },
-  {
-    title: 'Meet your teacher',
-    description:
-      "Attend a live one-on-one class so we can understand the student's level and goals.",
-  },
-  {
-    title: 'Learn with confidence',
-    description: 'Continue with a steady plan, regular practice, and guidance at every step.',
-  },
-];
-
-export function HowItWorks() {
+export async function HowItWorks() {
+  const { t } = await getMessages();
   return (
     <section
       id={SECTION_IDS.howItWorks}
@@ -29,12 +15,12 @@ export function HowItWorks() {
       />
       <div className="relative mx-auto max-w-6xl">
         <SectionHeading
-          eyebrow="Getting started"
-          title="Begin in three simple steps"
-          description="From your first message to your first class, we keep it easy."
+          eyebrow={t.howItWorks.eyebrow}
+          title={t.howItWorks.title}
+          description={t.howItWorks.description}
         />
         <ol className="mt-14 grid gap-6 md:grid-cols-3">
-          {STEPS.map((step, index) => (
+          {t.howItWorks.steps.map((step, index) => (
             <li
               key={step.title}
               className="reveal border-card-border bg-surface/80 hover:border-accent/70 relative rounded-3xl border p-8 shadow-sm backdrop-blur transition duration-300 hover:-translate-y-1 hover:shadow-2xl hover:shadow-black/30"

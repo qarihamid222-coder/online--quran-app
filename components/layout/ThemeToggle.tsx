@@ -1,6 +1,7 @@
 'use client';
 
 import { useEffect, useState } from 'react';
+import { useI18n } from '@/components/i18n/I18nProvider';
 import {
   DEFAULT_THEME_MODE,
   THEME_STORAGE_KEY,
@@ -9,13 +10,14 @@ import {
   type ThemeMode,
 } from '@/lib/theme';
 
-const OPTIONS: { mode: ThemeMode; label: string; icon: string }[] = [
-  { mode: 'light', label: 'Light', icon: '☀️' },
-  { mode: 'dark', label: 'Dark', icon: '🌙' },
-  { mode: 'system', label: 'System', icon: '💻' },
+const OPTIONS: { mode: ThemeMode; icon: string }[] = [
+  { mode: 'light', icon: '☀️' },
+  { mode: 'dark', icon: '🌙' },
+  { mode: 'system', icon: '💻' },
 ];
 
 export function ThemeToggle() {
+  const { t } = useI18n();
   // The blocking init script already applied the correct class before paint;
   // read back what it decided so this control starts in sync.
   const [mode, setMode] = useState<ThemeMode>(DEFAULT_THEME_MODE);
@@ -58,7 +60,7 @@ export function ThemeToggle() {
   return (
     <div
       role="radiogroup"
-      aria-label="Theme"
+      aria-label={t.theme.label}
       className="border-card-border flex items-center gap-1 rounded-full border p-1"
     >
       {OPTIONS.map((option) => {
@@ -69,8 +71,8 @@ export function ThemeToggle() {
             type="button"
             role="radio"
             aria-checked={isSelected}
-            aria-label={option.label}
-            title={option.label}
+            aria-label={t.theme[option.mode]}
+            title={t.theme[option.mode]}
             onClick={() => selectMode(option.mode)}
             className={`flex h-9 w-9 items-center justify-center rounded-full text-base transition-colors ${
               isSelected ? 'bg-primary/15 ring-accent ring-1' : 'hover:bg-primary/10'

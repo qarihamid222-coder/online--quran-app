@@ -124,3 +124,24 @@ whole juz, spanning surahs.
 1. **Phase 1 (MVP)** — full Quran text, English & Urdu translations, ayah/surah audio playback, surah & juz navigation, client-side search, local (no-login) bookmarks, dark mode.
 2. **Phase 2** — user accounts, synced bookmarks/notes, more reciters, tafsir.
 3. **Phase 3** — PWA offline support, prayer times, memorization tools.
+
+## Languages (English, اردو, العربية)
+
+The whole site can be switched between English, Urdu and Arabic from the globe
+button in the navbar (or the language buttons in the mobile menu).
+
+- **URLs never change.** The choice is saved in the `NEXT_LOCALE` cookie. `proxy.ts`
+  reads it and internally rewrites `/quran` to `/ur/quran` (or `/en`, `/ar`); the
+  pages live under `app/[locale]/`. Every page is still statically generated, once per
+  language, so the Quran pages keep their hourly incremental regeneration.
+- **Direction and metadata.** `<html lang dir>`, the page title, description,
+  Open Graph locale and the homepage structured data all follow the language.
+  Urdu and Arabic use right-to-left layout (logical CSS properties and `rtl:` variants).
+- **Where the text lives.** `lib/i18n/messages/{en,ur,ar}.ts`. `en.ts` defines the shape,
+  so a missing key in another language is a type error, and a test checks every
+  language has the same keys and placeholders.
+- **Islamic content is never touched.** The Quran reader, Juz, bookmarks, the Learn
+  pages (Wudu, Salah, Duas, Azkar) and the legal pages are wrapped in `KeepLtr` and keep
+  their original English, left-to-right layout and verified text in every language.
+- **Review needed.** The Urdu and Arabic interface text was written by the
+  developers and has not been proof-read by a native speaker or teacher.

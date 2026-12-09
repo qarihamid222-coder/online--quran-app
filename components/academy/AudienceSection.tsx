@@ -1,46 +1,38 @@
 import Image from 'next/image';
 import { ImagePlaceholder } from '@/components/ui/ImagePlaceholder';
-import { AUDIENCE_LABELS, COURSES, type Audience } from '@/lib/academy/courses';
+import { COURSES, type Audience } from '@/lib/academy/courses';
 import { AUDIENCE_IMAGE } from '@/lib/academy/images';
 import { SECTION_IDS } from '@/lib/academy/sections';
+import { courseText } from '@/lib/i18n/content';
+import { getMessages } from '@/lib/i18n/server';
 import { SectionHeading } from './SectionHeading';
 
 // Each program lists the courses that suit it, taken from the course data, so the
 // two can never disagree. The colours match the course-card audience badges.
 const PROGRAMS: {
   audience: Audience;
-  title: string;
-  description: string;
   colorClass: string;
   glyph: string;
 }[] = [
   {
     audience: 'children',
-    title: 'Children’s program',
-    description:
-      'A gentle, encouraging start — Noorani Qaida and Nazra classes paced for young learners.',
     colorClass: 'bg-primary/15 text-primary',
     glyph: '١',
   },
   {
     audience: 'adults',
-    title: 'Adults’ program',
-    description:
-      'Flexible learning for working professionals, parents, and anyone starting (or restarting) their Quran journey.',
     colorClass: 'bg-emerald/15 text-emerald',
     glyph: '٢',
   },
   {
     audience: 'beginners',
-    title: 'Beginners’ program',
-    description:
-      "No prior knowledge needed. Every course starts from the basics, in the language you're most comfortable in.",
     colorClass: 'bg-accent/15 text-gold-text',
     glyph: '٣',
   },
 ];
 
-export function AudienceSection() {
+export async function AudienceSection() {
+  const { t } = await getMessages();
   return (
     <section
       id={SECTION_IDS.programs}
@@ -70,17 +62,13 @@ export function AudienceSection() {
             </div>
           ) : (
             <ImagePlaceholder
-              label="Students in an online class — photo coming soon"
+              label={t.programs.photoPlaceholder}
               className="relative h-72 w-full rounded-[2rem] sm:h-96"
             />
           )}
         </div>
         <div>
-          <SectionHeading
-            align="left"
-            eyebrow="Learning programs"
-            title="For every age, every level"
-          />
+          <SectionHeading align="left" eyebrow={t.programs.eyebrow} title={t.programs.title} />
           <ul className="mt-10 flex flex-col gap-4">
             {PROGRAMS.map((program) => {
               const courses = COURSES.filter((course) =>
@@ -98,13 +86,15 @@ export function AudienceSection() {
                     {program.glyph}
                   </span>
                   <div className="min-w-0">
-                    <h3 className="text-heading text-lg font-semibold">{program.title}</h3>
+                    <h3 className="text-heading text-lg font-semibold">
+                      {t.programs.items[program.audience].title}
+                    </h3>
                     <p className="mt-1 text-base leading-relaxed text-zinc-600 dark:text-zinc-400">
-                      {program.description}
+                      {t.programs.items[program.audience].description}
                     </p>
                     <p className="sr-only">
-                      Courses for {AUDIENCE_LABELS[program.audience]}:{' '}
-                      {courses.map((course) => course.name).join(', ')}.
+                      {t.programs.coursesFor} {t.audience[program.audience]}:{' '}
+                      {courses.map((course) => courseText(t, course).name).join(t.listSeparator)}.
                     </p>
                     <ul className="mt-3 flex flex-wrap gap-2" aria-hidden="true">
                       {courses.map((course) => (
@@ -112,7 +102,7 @@ export function AudienceSection() {
                           key={course.slug}
                           className="border-card-border text-heading rounded-full border px-3 py-1 text-xs font-medium"
                         >
-                          {course.name}
+                          {courseText(t, course).name}
                         </li>
                       ))}
                     </ul>

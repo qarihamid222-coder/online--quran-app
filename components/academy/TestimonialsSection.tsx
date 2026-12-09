@@ -1,5 +1,6 @@
 import { TESTIMONIALS } from '@/lib/academy/testimonials';
 import { SECTION_IDS } from '@/lib/academy/sections';
+import { getMessages } from '@/lib/i18n/server';
 import { QuoteIcon } from './icons';
 import { SectionHeading } from './SectionHeading';
 
@@ -8,13 +9,14 @@ import { SectionHeading } from './SectionHeading';
  * `TESTIMONIALS` (lib/academy/testimonials.ts) has real entries, so the page
  * never shows a placeholder or an invented quote.
  */
-export function TestimonialsSection() {
+export async function TestimonialsSection() {
   if (TESTIMONIALS.length === 0) return null;
+  const { t } = await getMessages();
 
   return (
     <section id={SECTION_IDS.testimonials} className="bg-surface px-4 py-20 sm:px-6 lg:py-28">
       <div className="mx-auto max-w-6xl">
-        <SectionHeading eyebrow="Testimonials" title="Words from our students and parents" />
+        <SectionHeading eyebrow={t.testimonials.eyebrow} title={t.testimonials.title} />
         <ul className="mt-14 grid gap-6 md:grid-cols-2 lg:grid-cols-3">
           {TESTIMONIALS.map((item) => (
             <li

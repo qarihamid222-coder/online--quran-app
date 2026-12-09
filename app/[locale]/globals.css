@@ -90,6 +90,46 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
+/* Urdu and Arabic site languages: use a proper Nastaliq / Naskh face for the
+   interface text, with the extra line height those scripts need. The font
+   variables come from next/font in app/layout.tsx. Pages wrapped in .keep-ltr
+   (Quran reader, Learn, legal) reset to their original English styling. */
+body:lang(ur) {
+  font-family: var(--font-nastaliq), 'Noto Nastaliq Urdu', serif;
+  line-height: 2;
+}
+body:lang(ar) {
+  font-family: var(--font-arabic), 'Noto Naskh Arabic', serif;
+  line-height: 1.8;
+}
+.font-display:lang(ur) {
+  font-family: var(--font-nastaliq), serif;
+  line-height: 1.7;
+  letter-spacing: 0;
+}
+.font-display:lang(ar) {
+  font-family: var(--font-arabic), serif;
+  line-height: 1.5;
+  letter-spacing: 0;
+}
+h1:lang(ur),
+h2:lang(ur),
+h3:lang(ur) {
+  line-height: 1.7;
+}
+/* Letter-spacing and upper-casing break the joined letters of Arabic script. */
+[class*='tracking-']:lang(ur),
+[class*='tracking-']:lang(ar),
+.uppercase:lang(ur),
+.uppercase:lang(ar) {
+  text-transform: none;
+  letter-spacing: 0;
+}
+.keep-ltr {
+  font-family: Arial, Helvetica, sans-serif;
+  line-height: 1.5;
+}
+
 /* Section backgrounds. Light theme: soft cream. Default dark theme: royal blue
    deepening into navy, so the page reads as navy and royal-blue bands. */
 .section-royal {

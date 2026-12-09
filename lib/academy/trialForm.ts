@@ -1,4 +1,7 @@
+import { en } from '../i18n/messages/en';
 import { COURSES } from './courses';
+
+export type TrialErrorMessages = typeof en.trialForm.errors;
 
 export const PREFERRED_LANGUAGES = ['English', 'Urdu', 'Arabic'] as const;
 export type PreferredLanguage = (typeof PREFERRED_LANGUAGES)[number];
@@ -34,34 +37,38 @@ function hasValidDigitCount(value: string): boolean {
   return digits >= 7 && digits <= 15;
 }
 
-export function validateTrialForm(values: TrialFormValues): TrialFormErrors {
+/** Error text defaults to English; the form passes the visitor's language. */
+export function validateTrialForm(
+  values: TrialFormValues,
+  messages: TrialErrorMessages = en.trialForm.errors,
+): TrialFormErrors {
   const errors: TrialFormErrors = {};
 
   if (!values.studentName.trim()) {
-    errors.studentName = "Please enter the student's name.";
+    errors.studentName = messages.studentName;
   }
 
   const whatsappNumber = values.whatsappNumber.trim();
   if (!whatsappNumber) {
-    errors.whatsappNumber = 'Please enter a WhatsApp number.';
+    errors.whatsappNumber = messages.whatsappRequired;
   } else if (!PHONE_PATTERN.test(whatsappNumber) || !hasValidDigitCount(whatsappNumber)) {
-    errors.whatsappNumber = 'Please enter a valid WhatsApp number.';
+    errors.whatsappNumber = messages.whatsappInvalid;
   }
 
   const studentAge = values.studentAge.trim();
   const age = Number(studentAge);
   if (!studentAge) {
-    errors.studentAge = "Please enter the student's age.";
+    errors.studentAge = messages.ageRequired;
   } else if (!Number.isInteger(age) || age < 3 || age > 90) {
-    errors.studentAge = 'Please enter a valid age (3–90).';
+    errors.studentAge = messages.ageInvalid;
   }
 
   if (!values.courseSlug) {
-    errors.courseSlug = 'Please select a course.';
+    errors.courseSlug = messages.course;
   }
 
   if (!values.preferredLanguage) {
-    errors.preferredLanguage = 'Please select a preferred language.';
+    errors.preferredLanguage = messages.language;
   }
 
   return errors;

@@ -3,13 +3,15 @@ import Link from 'next/link';
 import { CONTACT_EMAIL, PHONE_DISPLAY, whatsappLink } from '@/lib/academy/contact';
 import { ACADEMY_LOGO } from '@/lib/academy/logo';
 import { HOME_NAV_LINKS, sectionHref } from '@/lib/academy/sections';
+import { getMessages } from '@/lib/i18n/server';
 
 const LINK_CLASSES = 'text-blue-100/80 transition-colors hover:text-accent';
 // Legal links get a 44px-tall tap area (padding, not extra visual size).
 const LEGAL_LINK_PAD = 'inline-flex min-h-11 items-center px-1.5';
 const HEADING_CLASSES = 'text-accent text-xs font-semibold tracking-[0.2em] uppercase';
 
-export function Footer() {
+export async function Footer() {
+  const { locale, t } = await getMessages();
   return (
     <footer className="from-navy-1 to-navy-2 relative overflow-hidden bg-gradient-to-b text-blue-100">
       <div aria-hidden="true" className="pattern-islamic absolute inset-0 opacity-30" />
@@ -33,66 +35,65 @@ export function Footer() {
             dir="rtl"
             lang="ar"
             className="font-quran text-accent text-2xl"
-            aria-label="Bismillah ir-Rahman ir-Rahim"
+            aria-label={t.hero.bismillahLabel}
           >
             بِسْمِ ٱللَّهِ ٱلرَّحْمَٰنِ ٱلرَّحِيمِ
           </p>
-          <p className="font-display mt-4 text-2xl font-semibold text-white">
-            Al-Hameed Online Quran Academy
-          </p>
-          <p dir="rtl" lang="ur" className="font-nastaliq mt-2 text-lg text-blue-100/80">
-            الحمید آن لائن قرآن اکیڈمی
-          </p>
+          <p className="font-display mt-4 text-2xl font-semibold text-white">{t.brand.name}</p>
+          {locale === 'en' ? (
+            <p dir="rtl" lang="ur" className="font-nastaliq mt-2 text-lg text-blue-100/80">
+              الحمید آن لائن قرآن اکیڈمی
+            </p>
+          ) : null}
           <p className="mt-4 max-w-sm text-sm leading-relaxed text-blue-100/70">
-            Live one-on-one Quran, Tajweed, Hifz, and Arabic classes for children, adults, and
-            beginners.
+            {t.footer.description}
           </p>
         </div>
 
         <nav aria-label="Footer" className="grid grid-cols-2 gap-8">
           <div>
-            <h2 className={HEADING_CLASSES}>Academy</h2>
+            <h2 className={HEADING_CLASSES}>{t.footer.academy}</h2>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
               <li>
                 <Link href="/" className={LINK_CLASSES}>
-                  Home
+                  {t.footer.home}
                 </Link>
               </li>
               {HOME_NAV_LINKS.map((link) => (
                 <li key={link.section}>
                   <Link href={sectionHref(link.section)} className={LINK_CLASSES}>
-                    {link.label}
+                    {t.nav[link.section]}
                   </Link>
                 </li>
               ))}
               <li>
                 <Link href={sectionHref('trial')} className={LINK_CLASSES}>
-                  Free trial
+                  {t.footer.freeTrial}
                 </Link>
               </li>
             </ul>
           </div>
           <div>
-            <h2 className={HEADING_CLASSES}>Quran &amp; Learn</h2>
+            <h2 className={HEADING_CLASSES}>{t.footer.quranAndLearn}</h2>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
               <li>
                 <Link href="/learn" className={LINK_CLASSES}>
-                  Learn Islam
+                  {t.footer.learnIslam}
                 </Link>
               </li>
               <li>
                 <Link href="/quran" className={LINK_CLASSES}>
-                  Surahs
+                  {t.nav.surahs}
                 </Link>
               </li>
               <li>
                 <Link href="/quran/juz" className={LINK_CLASSES}>
-                  Juz
+                  {t.nav.juz}
                 </Link>
               </li>
               <li>
                 <Link href="/bookmarks" className={LINK_CLASSES}>
-                  Bookmarks
+                  {t.nav.bookmarks}
                 </Link>
               </li>
             </ul>
@@ -100,7 +101,7 @@ export function Footer() {
         </nav>
 
         <div>
-          <h2 className={HEADING_CLASSES}>Contact</h2>
+          <h2 className={HEADING_CLASSES}>{t.footer.contact}</h2>
           <div className="mt-5 flex flex-col gap-3 text-sm">
             <a
               href={whatsappLink('Assalam o Alaikum!')}
@@ -108,7 +109,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className={LINK_CLASSES}
             >
-              WhatsApp: {PHONE_DISPLAY}
+              {t.footer.whatsapp}: <bdi dir="ltr">{PHONE_DISPLAY}</bdi>
             </a>
             <a
               href={`mailto:${CONTACT_EMAIL}`}
@@ -127,7 +128,9 @@ export function Footer() {
                 <rect x="3" y="5" width="18" height="14" rx="2" />
                 <path d="m3 7 9 6 9-6" />
               </svg>
-              <span className="min-w-0 [overflow-wrap:anywhere]">{CONTACT_EMAIL}</span>
+              <bdi dir="ltr" className="min-w-0 [overflow-wrap:anywhere]">
+                {CONTACT_EMAIL}
+              </bdi>
             </a>
             <a
               href={whatsappLink(
@@ -137,7 +140,7 @@ export function Footer() {
               rel="noopener noreferrer"
               className="bg-accent text-accent-foreground mt-3 inline-flex w-fit items-center rounded-full px-6 py-3 text-sm font-semibold shadow-lg transition hover:brightness-105"
             >
-              Start Free 3-Day Trial
+              {t.common.startTrial}
             </a>
           </div>
         </div>
@@ -146,17 +149,17 @@ export function Footer() {
       <div className="relative border-t border-white/10">
         <div className="mx-auto flex max-w-6xl flex-col gap-3 px-4 pt-6 pb-24 text-xs text-blue-100/60 sm:px-6 md:flex-row md:items-center md:justify-between">
           <p>
-            &copy; {new Date().getFullYear()} Al-Hameed Online Quran Academy. All rights reserved.
+            &copy; {new Date().getFullYear()} {t.brand.name}. {t.footer.rights}
           </p>
           <div className="flex flex-wrap gap-x-2 gap-y-0 sm:gap-x-3">
             <Link href="/privacy-policy" className={`${LINK_CLASSES} ${LEGAL_LINK_PAD}`}>
-              Privacy Policy
+              {t.footer.privacy}
             </Link>
             <Link href="/terms-and-conditions" className={`${LINK_CLASSES} ${LEGAL_LINK_PAD}`}>
-              Terms &amp; Conditions
+              {t.footer.terms}
             </Link>
             <Link href="/data-deletion" className={`${LINK_CLASSES} ${LEGAL_LINK_PAD}`}>
-              Data Deletion
+              {t.footer.dataDeletion}
             </Link>
           </div>
         </div>
