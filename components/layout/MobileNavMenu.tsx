@@ -91,8 +91,15 @@ export function MobileNavMenu() {
               </Link>
             ))}
             <Link href="/learn" onClick={() => setIsOpen(false)} className={MOBILE_LINK_CLASSES}>
+<<<<<<< HEAD
               {t.nav.learn}
               <Chevron />
+=======
+              Learn
+              <span aria-hidden="true" className="text-gold-text">
+                ›
+              </span>
+>>>>>>> origin/claude/trusting-carson-5ts9vo
             </Link>
             <Link href="/quran" onClick={() => setIsOpen(false)} className={MOBILE_LINK_CLASSES}>
               {t.nav.surahs}

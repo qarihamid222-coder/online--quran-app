@@ -12,9 +12,12 @@ import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+<<<<<<< HEAD:app/[locale]/layout.tsx
 import { HTML_LANG, LOCALES, OG_LOCALE, getDirection } from '@/lib/i18n/config';
 import { getLocale } from '@/lib/i18n/server';
 import { MESSAGES } from '@/lib/i18n/messages';
+=======
+>>>>>>> origin/claude/trusting-carson-5ts9vo:app/layout.tsx
 import { SITE_URL } from '@/lib/site';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -62,6 +65,7 @@ export function generateStaticParams() {
   return LOCALES.map((locale) => ({ locale }));
 }
 
+<<<<<<< HEAD:app/[locale]/layout.tsx
 export async function generateMetadata(): Promise<Metadata> {
   const locale = await getLocale();
   const t = MESSAGES[locale];
@@ -90,6 +94,30 @@ export async function generateMetadata(): Promise<Metadata> {
     },
   };
 }
+=======
+export const metadata: Metadata = {
+  metadataBase: new URL(SITE_URL),
+  // Page titles are suffixed with the brand name via this template, so the
+  // academy is named the same way on every page and in search results.
+  title: {
+    default: 'Al-Hameed Online Quran Academy',
+    template: '%s | Al-Hameed Online Quran Academy',
+  },
+  description: DESCRIPTION,
+  applicationName: 'Al-Hameed Online Quran Academy',
+  openGraph: {
+    type: 'website',
+    siteName: 'Al-Hameed Online Quran Academy',
+    title: 'Al-Hameed Online Quran Academy',
+    description: DESCRIPTION,
+  },
+  twitter: {
+    card: 'summary_large_image',
+    title: 'Al-Hameed Online Quran Academy',
+    description: DESCRIPTION,
+  },
+};
+>>>>>>> origin/claude/trusting-carson-5ts9vo:app/layout.tsx
 
 export const viewport: Viewport = {
   themeColor: '#060e22',

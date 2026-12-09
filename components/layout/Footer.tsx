@@ -74,11 +74,19 @@ export async function Footer() {
             </ul>
           </div>
           <div>
+<<<<<<< HEAD
             <h2 className={HEADING_CLASSES}>{t.footer.quranAndLearn}</h2>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
               <li>
                 <Link href="/learn" className={LINK_CLASSES}>
                   {t.footer.learnIslam}
+=======
+            <h2 className={HEADING_CLASSES}>Quran &amp; Learn</h2>
+            <ul className="mt-5 flex flex-col gap-3 text-sm">
+              <li>
+                <Link href="/learn" className={LINK_CLASSES}>
+                  Learn Islam
+>>>>>>> origin/claude/trusting-carson-5ts9vo
                 </Link>
               </li>
               <li>
