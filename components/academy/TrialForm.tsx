@@ -1,6 +1,7 @@
 'use client';
 
 import { useState, type FormEvent } from 'react';
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { whatsappLink } from '@/lib/academy/contact';
 import { COURSES } from '@/lib/academy/courses';
 import {
@@ -33,6 +34,8 @@ const FIELD_IDS: Record<(typeof FIELD_ORDER)[number], string> = {
 const LABEL_CLASSES = 'text-sm font-medium text-zinc-700 dark:text-zinc-200';
 
 export function TrialForm() {
+  const { t } = useI18n();
+  const f = t.trialForm;
   const [values, setValues] = useState<TrialFormValues>(EMPTY_TRIAL_FORM_VALUES);
   const [errors, setErrors] = useState<TrialFormErrors>({});
   const [status, setStatus] = useState<'idle' | 'success' | 'blocked'>('idle');
@@ -45,7 +48,7 @@ export function TrialForm() {
   function handleSubmit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
 
-    const nextErrors = validateTrialForm(values);
+    const nextErrors = validateTrialForm(values, f.errors);
     setErrors(nextErrors);
 
     if (Object.keys(nextErrors).length > 0) {
@@ -74,14 +77,14 @@ export function TrialForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="border-card-border dark:bg-surface mx-auto mt-8 flex max-w-xl flex-col gap-4 rounded-3xl border bg-white p-6 text-left shadow-sm sm:p-8 dark:shadow-2xl dark:shadow-black/30"
+      className="border-card-border dark:bg-surface mx-auto mt-8 flex max-w-xl flex-col gap-4 rounded-3xl border bg-white p-6 text-start shadow-sm sm:p-8 dark:shadow-2xl dark:shadow-black/30"
       noValidate
       data-hide-floating-actions
     >
       <div className="grid gap-4 sm:grid-cols-2">
         <div className="flex flex-col gap-1.5">
           <label htmlFor="trial-student-name" className={LABEL_CLASSES}>
-            Student name
+            {f.studentName}
           </label>
           <input
             id="trial-student-name"
@@ -101,7 +104,7 @@ export function TrialForm() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="trial-parent-name" className={LABEL_CLASSES}>
-            Parent name <span className="text-zinc-400">(if applicable)</span>
+            {f.parentName} <span className="text-zinc-400">{f.ifApplicable}</span>
           </label>
           <input
             id="trial-parent-name"
@@ -114,11 +117,12 @@ export function TrialForm() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="trial-whatsapp" className={LABEL_CLASSES}>
-            WhatsApp number
+            {f.whatsapp}
           </label>
           <input
             id="trial-whatsapp"
             type="tel"
+            dir="ltr"
             value={values.whatsappNumber}
             onChange={(e) => update('whatsappNumber', e.target.value)}
             className={FIELD_CLASSES}
@@ -135,7 +139,7 @@ export function TrialForm() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="trial-age" className={LABEL_CLASSES}>
-            Student age
+            {f.age}
           </label>
           <input
             id="trial-age"
@@ -157,7 +161,7 @@ export function TrialForm() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="trial-course" className={LABEL_CLASSES}>
-            Course
+            {f.course}
           </label>
           <select
             id="trial-course"
@@ -167,10 +171,10 @@ export function TrialForm() {
             aria-invalid={Boolean(errors.courseSlug)}
             aria-describedby={errors.courseSlug ? 'trial-course-error' : undefined}
           >
-            <option value="">Select a course…</option>
+            <option value="">{f.selectCourse}</option>
             {COURSES.map((course) => (
               <option key={course.slug} value={course.slug}>
-                {course.name}
+                {t.courses.items[course.slug as keyof typeof t.courses.items].name}
               </option>
             ))}
           </select>
@@ -183,7 +187,7 @@ export function TrialForm() {
 
         <div className="flex flex-col gap-1.5">
           <label htmlFor="trial-language" className={LABEL_CLASSES}>
-            Preferred language
+            {f.language}
           </label>
           <select
             id="trial-language"
@@ -193,10 +197,10 @@ export function TrialForm() {
             aria-invalid={Boolean(errors.preferredLanguage)}
             aria-describedby={errors.preferredLanguage ? 'trial-language-error' : undefined}
           >
-            <option value="">Select a language…</option>
+            <option value="">{f.selectLanguage}</option>
             {PREFERRED_LANGUAGES.map((language) => (
               <option key={language} value={language}>
-                {language}
+                {f.languageNames[language]}
               </option>
             ))}
           </select>
@@ -210,7 +214,7 @@ export function TrialForm() {
 
       <div className="flex flex-col gap-1.5">
         <label htmlFor="trial-message" className={LABEL_CLASSES}>
-          Message <span className="text-zinc-400">(optional)</span>
+          {f.message} <span className="text-zinc-400">{f.optional}</span>
         </label>
         <textarea
           id="trial-message"
@@ -218,7 +222,7 @@ export function TrialForm() {
           onChange={(e) => update('message', e.target.value)}
           rows={3}
           className={FIELD_CLASSES}
-          placeholder="Anything else we should know?"
+          placeholder={f.messagePlaceholder}
         />
       </div>
 
@@ -226,23 +230,22 @@ export function TrialForm() {
         type="submit"
         className="bg-cta text-primary-foreground mt-2 inline-flex items-center justify-center rounded-full px-8 py-3.5 text-base font-semibold transition-opacity hover:opacity-90"
       >
-        Send Enquiry on WhatsApp
+        {f.submit}
       </button>
 
       {status === 'success' ? (
         <p role="status" className="text-primary text-center text-sm font-medium">
-          Your enquiry is ready — we&apos;ve opened WhatsApp with your details filled in. Please tap
-          Send there to complete it.
+          {f.success}
         </p>
       ) : null}
 
       {status === 'blocked' && fallbackUrl ? (
         <p role="alert" className="text-danger text-center text-sm font-medium">
-          Your browser blocked the WhatsApp pop-up, so nothing has been sent yet.{' '}
+          {f.blockedBefore}
           <a href={fallbackUrl} target="_blank" rel="noopener noreferrer" className="underline">
-            Tap here to open WhatsApp
-          </a>{' '}
-          and send your enquiry.
+            {f.blockedLink}
+          </a>
+          {f.blockedAfter}
         </p>
       ) : null}
     </form>

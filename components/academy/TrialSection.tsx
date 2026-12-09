@@ -1,8 +1,10 @@
 import { whatsappLink } from '@/lib/academy/contact';
 import { SECTION_IDS } from '@/lib/academy/sections';
+import { getMessages } from '@/lib/i18n/server';
 import { TrialForm } from './TrialForm';
 
-export function TrialSection() {
+export async function TrialSection() {
+  const { t } = await getMessages();
   return (
     <section
       id={SECTION_IDS.trial}
@@ -16,14 +18,13 @@ export function TrialSection() {
         />
         <div className="relative">
           <span className="bg-accent text-accent-foreground inline-block rounded-full px-4 py-1 text-xs font-semibold tracking-wide uppercase">
-            Limited offer
+            {t.trial.badge}
           </span>
           <h2 className="font-display mt-5 text-3xl font-semibold tracking-tight text-white sm:text-5xl">
-            Start your free 3-day trial class
+            {t.trial.title}
           </h2>
           <p className="mx-auto mt-4 max-w-xl text-lg leading-relaxed text-blue-100">
-            No payment, no commitment. Message us on WhatsApp and we&apos;ll schedule your first
-            class today.
+            {t.trial.text}
           </p>
           <a
             href={whatsappLink(
@@ -33,13 +34,15 @@ export function TrialSection() {
             rel="noopener noreferrer"
             className="bg-accent text-accent-foreground mt-8 inline-flex items-center justify-center gap-2 rounded-full px-8 py-4 text-base font-semibold shadow-lg transition hover:-translate-y-0.5 hover:brightness-105"
           >
-            Start Free Trial on WhatsApp
-            <span aria-hidden="true">→</span>
+            {t.trial.whatsappButton}
+            <span aria-hidden="true" className="rtl:-scale-x-100">
+              →
+            </span>
           </a>
         </div>
       </div>
       <p className="text-heading mt-12 text-sm font-semibold tracking-[0.18em] uppercase dark:text-zinc-300">
-        Or tell us about the student first
+        {t.trial.orForm}
       </p>
       <TrialForm />
     </section>

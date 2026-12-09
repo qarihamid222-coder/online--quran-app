@@ -186,7 +186,7 @@ describe('review notice', () => {
 describe('Learn pages and navigation', () => {
   it('every live page has a route, and no announced page has one yet', () => {
     for (const page of LEARN_PAGES) {
-      const routeExists = existsSync(path.join(ROOT, 'app', page.path, 'page.tsx'));
+      const routeExists = existsSync(path.join(ROOT, 'app', '[locale]', page.path, 'page.tsx'));
       expect(routeExists, page.path).toBe(page.status === 'live');
     }
   });
@@ -203,7 +203,10 @@ describe('Learn pages and navigation', () => {
 
   it('gives every live page a title, description and canonical URL', () => {
     for (const page of LIVE_LEARN_PAGES) {
-      const source = readFileSync(path.join(ROOT, 'app', page.path, 'page.tsx'), 'utf8');
+      const source = readFileSync(
+        path.join(ROOT, 'app', '[locale]', page.path, 'page.tsx'),
+        'utf8',
+      );
       expect(source, page.path).toMatch(/title:/);
       expect(source, page.path).toMatch(/description:/);
       expect(source, page.path).toMatch(/canonical:/);

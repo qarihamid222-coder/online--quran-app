@@ -18,7 +18,9 @@ export const SECTION_IDS = {
 export type SectionKey = keyof typeof SECTION_IDS;
 
 /** Homepage links shown in the navbar and footer, in order. */
-export const HOME_NAV_LINKS: { label: string; section: SectionKey }[] = [
+export type NavSection = 'courses' | 'teachers' | 'faq' | 'contact';
+
+export const HOME_NAV_LINKS: { label: string; section: NavSection }[] = [
   { label: 'Courses', section: 'courses' },
   { label: 'Teachers', section: 'teachers' },
   { label: 'FAQ', section: 'faq' },

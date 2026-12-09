@@ -1,5 +1,6 @@
 'use client';
 
+import { useI18n } from '@/components/i18n/I18nProvider';
 import { whatsappLink } from '@/lib/academy/contact';
 import { useHideFloatingActions } from './useHideFloatingActions';
 
@@ -12,6 +13,7 @@ import { useHideFloatingActions } from './useHideFloatingActions';
  */
 export function WhatsAppButton() {
   const { onForm, onReader } = useHideFloatingActions();
+  const { t } = useI18n();
   // Hidden below `sm` on the form, and below `lg` while reading (see the hook).
   const hidden = `${
     onForm ? 'max-sm:pointer-events-none max-sm:invisible max-sm:scale-90 max-sm:opacity-0 ' : ''
@@ -22,7 +24,7 @@ export function WhatsAppButton() {
       href={whatsappLink('Assalam o Alaikum! I have a question about the Quran Academy.')}
       target="_blank"
       rel="noopener noreferrer"
-      aria-label="Chat with us on WhatsApp"
+      aria-label={t.floating.whatsapp}
       className={`fixed right-5 bottom-5 z-30 flex h-14 w-14 items-center justify-center rounded-full bg-[#25D366] text-white shadow-lg transition duration-200 hover:scale-105 ${hidden}`}
     >
       <svg viewBox="0 0 32 32" aria-hidden="true" className="h-7 w-7 fill-current">

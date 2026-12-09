@@ -7,10 +7,14 @@ import {
   Noto_Nastaliq_Urdu,
   Playfair_Display,
 } from 'next/font/google';
+import { I18nProvider } from '@/components/i18n/I18nProvider';
 import { Footer } from '@/components/layout/Footer';
 import { Navbar } from '@/components/layout/Navbar';
 import { ChatWidget } from '@/components/chat/ChatWidget';
 import { WhatsAppButton } from '@/components/layout/WhatsAppButton';
+import { HTML_LANG, LOCALES, OG_LOCALE, getDirection } from '@/lib/i18n/config';
+import { getLocale } from '@/lib/i18n/server';
+import { MESSAGES } from '@/lib/i18n/messages';
 import { SITE_URL } from '@/lib/site';
 import { THEME_INIT_SCRIPT } from '@/lib/theme';
 import './globals.css';
@@ -52,40 +56,52 @@ const notoNastaliqUrdu = Noto_Nastaliq_Urdu({
   subsets: ['arabic'],
 });
 
-const DESCRIPTION =
-  'Learn Noorani Qaida, Nazra Quran, Tajweed, Hifz-ul-Quran, and Arabic online — live classes for children, adults, and beginners. Start your free 3-day trial today.';
+// One static copy of every page per language. (No `dynamicParams = false` here: it
+// would be inherited by the Quran pages, which generate surah and juz pages on demand.)
+export function generateStaticParams() {
+  return LOCALES.map((locale) => ({ locale }));
+}
 
-export const metadata: Metadata = {
-  metadataBase: new URL(SITE_URL),
-  // Page titles are suffixed with the brand name via this template, so the
-  // academy is named the same way on every page and in search results.
-  title: {
-    default: 'Al-Hameed Online Quran Academy',
-    template: '%s | Al-Hameed Online Quran Academy',
-  },
-  description: DESCRIPTION,
-  applicationName: 'Al-Hameed Online Quran Academy',
-  openGraph: {
-    type: 'website',
-    siteName: 'Al-Hameed Online Quran Academy',
-    title: 'Al-Hameed Online Quran Academy',
-    description: DESCRIPTION,
-  },
-  twitter: {
-    card: 'summary_large_image',
-    title: 'Al-Hameed Online Quran Academy',
-    description: DESCRIPTION,
-  },
-};
+export async function generateMetadata(): Promise<Metadata> {
+  const locale = await getLocale();
+  const t = MESSAGES[locale];
+  const name = t.brand.name;
+  return {
+    metadataBase: new URL(SITE_URL),
+    // Page titles are suffixed with the brand name via this template, so the
+    // academy is named the same way on every page and in search results.
+    title: {
+      default: name,
+      template: `%s | ${name}`,
+    },
+    description: t.meta.description,
+    applicationName: name,
+    openGraph: {
+      type: 'website',
+      siteName: name,
+      title: name,
+      description: t.meta.description,
+      locale: OG_LOCALE[locale],
+    },
+    twitter: {
+      card: 'summary_large_image',
+      title: name,
+      description: t.meta.description,
+    },
+  };
+}
 
 export const viewport: Viewport = {
   themeColor: '#060e22',
 };
 
-export default function RootLayout({ children }: LayoutProps<'/'>) {
+export default async function RootLayout({ children }: LayoutProps<'/[locale]'>) {
+  const locale = await getLocale();
+  const t = MESSAGES[locale];
   return (
     <html
-      lang="en"
+      lang={HTML_LANG[locale]}
+      dir={getDirection(locale)}
       suppressHydrationWarning
       className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} ${notoNaskhArabic.variable} ${amiriQuran.variable} ${notoNastaliqUrdu.variable} dark h-full antialiased`}
     >
@@ -94,21 +110,23 @@ export default function RootLayout({ children }: LayoutProps<'/'>) {
         <script dangerouslySetInnerHTML={{ __html: THEME_INIT_SCRIPT }} />
       </head>
       <body className="flex min-h-full flex-col">
-        {/* A thin, site-wide navy-and-gold accent line. */}
-        <div
-          aria-hidden="true"
-          className="from-navy-1 via-accent to-navy-1 h-1 w-full bg-gradient-to-r"
-        />
-        <a href="#main" className="skip-link">
-          Skip to main content
-        </a>
-        <Navbar />
-        <main id="main" className="flex flex-1 flex-col">
-          {children}
-        </main>
-        <Footer />
-        <WhatsAppButton />
-        <ChatWidget />
+        <I18nProvider locale={locale} messages={t}>
+          {/* A thin, site-wide navy-and-gold accent line. */}
+          <div
+            aria-hidden="true"
+            className="from-navy-1 via-accent to-navy-1 h-1 w-full bg-gradient-to-r"
+          />
+          <a href="#main" className="skip-link">
+            {t.common.skipToMain}
+          </a>
+          <Navbar />
+          <main id="main" className="flex flex-1 flex-col">
+            {children}
+          </main>
+          <Footer />
+          <WhatsAppButton />
+          <ChatWidget />
+        </I18nProvider>
       </body>
     </html>
   );
