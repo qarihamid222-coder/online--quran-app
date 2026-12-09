@@ -10,7 +10,8 @@
     "format": "prettier --write .",
     "format:check": "prettier --check .",
     "typecheck": "next typegen && tsc --noEmit",
-    "test": "vitest run"
+    "test": "vitest run",
+    "verify:hadith": "node scripts/verify-learn-hadith.mjs"
   },
   "dependencies": {
     "next": "16.3.6",

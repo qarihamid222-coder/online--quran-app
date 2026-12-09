@@ -4,6 +4,7 @@ import {
   fetchJuz,
   fetchSurah,
   fetchSurahList,
+  fetchVerse,
   isKnownQuranApiErrorMessage,
   isValidJuzNumber,
   isValidSurahNumber,
@@ -478,5 +479,81 @@ describe('isKnownQuranApiErrorMessage', () => {
       false,
     );
     expect(isKnownQuranApiErrorMessage('')).toBe(false);
+  });
+});
+
+describe('fetchVerse', () => {
+  const verseEdition = (identifier: string, text: string) => ({
+    text,
+    numberInSurah: 6,
+    surah: { number: 5 },
+    edition: { identifier },
+  });
+
+  it('returns the Arabic text and both translations for one verse', async () => {
+    const fetchMock = vi.fn().mockResolvedValue(
+      jsonResponse({
+        code: 200,
+        status: 'OK',
+        data: [
+          verseEdition('quran-uthmani', 'arabic'),
+          verseEdition('en.sahih', 'english'),
+          verseEdition('ur.jalandhry', 'urdu'),
+        ],
+      }),
+    );
+    vi.stubGlobal('fetch', fetchMock);
+
+    const verse = await fetchVerse(5, 6);
+
+    expect(verse).toEqual({
+      surahNumber: 5,
+      ayahNumber: 6,
+      arabicText: 'arabic',
+      english: 'english',
+      urdu: 'urdu',
+    });
+    expect(String(fetchMock.mock.calls[0][0])).toContain('/ayah/5:6/editions/');
+  });
+
+  it('still returns the Arabic when a translation is missing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn().mockResolvedValue(
+        jsonResponse({
+          code: 200,
+          status: 'OK',
+          data: [verseEdition('quran-uthmani', 'arabic')],
+        }),
+      ),
+    );
+
+    const verse = await fetchVerse(5, 6);
+
+    expect(verse.arabicText).toBe('arabic');
+    expect(verse.english).toBeUndefined();
+    expect(verse.urdu).toBeUndefined();
+  });
+
+  it('rejects invalid references without calling the service', async () => {
+    const fetchMock = vi.fn();
+    vi.stubGlobal('fetch', fetchMock);
+
+    await expect(fetchVerse(0, 1)).rejects.toThrow(/Invalid surah/);
+    await expect(fetchVerse(5, 0)).rejects.toThrow(/Invalid ayah/);
+    expect(fetchMock).not.toHaveBeenCalled();
+  });
+
+  it('refuses a response with no Arabic text rather than showing nothing or guessing', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi
+        .fn()
+        .mockResolvedValue(
+          jsonResponse({ code: 200, status: 'OK', data: [verseEdition('en.sahih', 'english')] }),
+        ),
+    );
+
+    await expect(fetchVerse(5, 6)).rejects.toThrow(/Arabic text/);
   });
 });

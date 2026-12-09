@@ -73,8 +73,13 @@ export function Footer() {
             </ul>
           </div>
           <div>
-            <h2 className={HEADING_CLASSES}>Quran reader</h2>
+            <h2 className={HEADING_CLASSES}>Quran &amp; Learn</h2>
             <ul className="mt-5 flex flex-col gap-3 text-sm">
+              <li>
+                <Link href="/learn" className={LINK_CLASSES}>
+                  Learn Islam
+                </Link>
+              </li>
               <li>
                 <Link href="/quran" className={LINK_CLASSES}>
                   Surahs
