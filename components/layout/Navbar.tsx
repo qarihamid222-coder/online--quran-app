@@ -47,11 +47,7 @@ export async function Navbar() {
           ))}
           <span aria-hidden="true" className="bg-card-border mx-1 h-6 w-px" />
           <Link href="/learn" className={NAV_LINK_CLASSES}>
-<<<<<<< HEAD
             {t.nav.learn}
-=======
-            Learn
->>>>>>> origin/claude/trusting-carson-5ts9vo
           </Link>
           <Link href="/quran" className={NAV_LINK_CLASSES}>
             {t.nav.surahs}
@@ -70,11 +66,7 @@ export async function Navbar() {
             )}
             target="_blank"
             rel="noopener noreferrer"
-<<<<<<< HEAD
             className="bg-cta text-primary-foreground ring-accent/60 ms-2 inline-flex shrink-0 items-center rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap shadow-md ring-1 transition-colors hover:brightness-125"
-=======
-            className="bg-cta text-primary-foreground ring-accent/60 ml-2 inline-flex shrink-0 items-center rounded-full px-5 py-2.5 text-sm font-semibold whitespace-nowrap shadow-md ring-1 transition-colors hover:brightness-125"
->>>>>>> origin/claude/trusting-carson-5ts9vo
           >
             {t.common.freeTrial}
           </a>
